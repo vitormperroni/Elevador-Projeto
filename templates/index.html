@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Simulador Avançado de Elevador</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: #eef2f3;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 30px;
+            gap: 25px;
+        }
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 5px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+        
+        .painel-principal {
+            display: flex;
+            gap: 30px;
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            max-width: 600px;
+            width: 100%;
+        }
+
+        .coluna-esquerda {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .elevator-panel {
+            background: #34495e;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            text-align: center;
+            min-width: 200px;
+        }
+
+        .status-text {
+            font-size: 14px;
+            font-weight: bold;
+            color: #bdc3c7;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            letter-spacing: 1.5px;
+        }
+
+        .display {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            background: #111;
+            padding: 15px 20px;
+            border-radius: 8px;
+            border: 2px solid #455a64;
+        }
+
+        .floor-number {
+            font-size: 42px;
+            font-weight: bold;
+            color: #00ff66;
+            font-family: 'Courier New', Courier, monospace;
+            min-width: 55px;
+            text-align: center;
+            text-shadow: 0 0 10px rgba(0, 255, 102, 0.7);
+        }
+
+        .arrow {
+            display: inline-block;
+            padding: 5px 12px;
+            font-size: 18px;
+            background: #222;
+            border: 1px solid #444;
+            color: #555;
+            border-radius: 5px;
+            transition: 0.2s;
+            user-select: none;
+        }
+
+        .card-info {
+            background: #f5f6fa;
+            border: 1px solid #dcdde1;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #2f3640;
+        }
+        .card-info div { margin-bottom: 5px; }
+        .alerta-peso { color: #c23616; font-weight: bold; animation: blink 0.5s infinite alternate; }
+
+        .btn-controle {
+            padding: 12px;
+            font-weight: bold;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            color: white;
+            transition: 0.2s;
+        }
+        .btn-entrar { background: #4cd137; }
+        .btn-sair { background: #e1b12c; }
+        .btn-emergencia { background: #e84118; text-transform: uppercase; font-size: 12px; }
+
+        .coluna-direita {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .floors {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+        .floors button {
+            padding: 15px;
+            font-size: 16px;
+            font-weight: bold;
+            border: 1px solid #dcdde1;
+            background: #f5f6fa;
+            color: #2f3640;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            min-width: 55px;
+        }
+        .floors button:hover:not(:disabled) {
+            background: #dcdde1;
+            transform: translateY(-2px);
+        }
+        .floors button.active-floor {
+            background: #2ecc71 !important;
+            color: white !important;
+            border-color: #2ecc71;
+            box-shadow: 0 0 10px rgba(46, 204, 113, 0.5);
+        }
+        .floors button.na-fila {
+            background: #00a8ff !important;
+            color: white !important;
+            border-color: #00a8ff;
+        }
+
+        .blink-green {
+            background: #2ecc71 !important;
+            color: white !important;
+            border-color: #2ecc71 !important;
+            animation: blink 0.3s infinite alternate;
+        }
+        .blink-red {
+            background: #e74c3c !important;
+            color: white !important;
+            border-color: #e74c3c !important;
+            animation: blink 0.3s infinite alternate;
+        }
+        .visor-emergencia {
+            animation: shake 0.2s infinite;
+            background: #c23616 !important;
+        }
+        @keyframes blink { from { opacity: 1; } to { opacity: 0.4; } }
+        @keyframes shake { from { transform: translateX(-2px); } to { transform: translateX(2px); } }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1> Elevador POO </h1>
+
+        <div class="painel-principal">
+            
+            <div class="coluna-esquerda">
+                <div class="elevator-panel" id="bloco-painel">
+                    <div class="status-text" id="txt-status">Parado</div>
+                    <div class="display">
+                        <span class="arrow" id="arrow-up">▲</span>
+                        <div class="floor-number" id="visor-andar">{{ andar }}</div>
+                        <span class="arrow" id="arrow-down">▼</span>
+                    </div>
+                </div>
+
+                <div class="card-info">
+                    <div><strong>Passageiros:</strong> <span id="info-pass">0</span></div>
+                    <div id="bloco-peso"><strong>Peso Atual:</strong> <span id="info-peso">0</span> / 450 kg</div>
+                    <div style="margin-top: 8px; font-size: 12px; color: #7f8c8d;">
+                        <strong>Próximas Paradas:</strong> [<span id="info-fila"></span>]
+                    </div>
+                </div>
+
+                <button class="btn-controle btn-entrar" onclick="alterarPassageiro('entrar')">+ Entrar Pessoa</button>
+                <button class="btn-controle btn-sair" onclick="alterarPassageiro('sair')">- Sair Pessoa</button>
+                <button class="btn-controle btn-emergencia" onclick="dispararEmergencia()">⚠️ Emergência</button>
+            </div>
+
+            <div class="coluna-direita">
+                <h3 style="margin: 0 0 15px 0; color: #2c3e50;">Painel de Andares</h3>
+                <div class="floors">
+                    {% for n in range(15, 0, -1) %}
+                        <button class="btn-andar {% if n == andar %}active-floor{% endif %}" id="btn-{{ n }}"onclick="chamarAndar({{ n }})">
+                            {{ n }}
+                        </button>
+                    {% endfor %}
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+<script>
+    let andarVisual = parseInt(document.getElementById('visor-andar').innerText);
+    let filaLocal = [];
+    let executandoViagem = false;
+
+    async function puxarDadosServidor() {
+        const resposta = await fetch('/api/status');
+        const dados = await resposta.json();
+
+        if (dados.emergencia) {
+            document.getElementById('bloco-painel').classList.add('visor-emergencia');
+            document.getElementById('txt-status').innerText = "EMERGÊNCIA";
+            document.getElementById('visor-andar').innerText = "1";
+            andarVisual = 1;
+            resetarSetas();
+            atualizarBotoesPainel(1);
+            return;
+        } else {
+            document.getElementById('bloco-painel').classList.remove('visor-emergencia');
+        }
+
+        document.getElementById('info-pass').innerText = dados.passageiros;
+        document.getElementById('info-peso').innerText = dados.peso_atual;
+        document.getElementById('info-fila').innerText = dados.fila.join(', ');
+
+        if (dados.peso_atual > dados.peso_maximo) {
+            document.getElementById('bloco-peso').classList.add('alerta-peso');
+            document.getElementById('txt-status').innerText = "Excesso de Carga";
+            resetarSetas();
+        } else {
+            document.getElementById('bloco-peso').classList.remove('alerta-peso');
+            if (!executandoViagem) {
+                document.getElementById('txt-status').innerText = dados.status;
+                resetarSetas();
+            }
+        }
+
+        filaLocal = dados.fila;
+        colorirFilaNoPainel();
+
+        if (!executandoViagem && filaLocal.length > 0) {
+            processarProximoDestino();
+        }
+    }
+
+    async function chamarAndar(andar) {
+        const resposta = await fetch(`/api/chamar/${andar}`);
+        const resultado = await resposta.json();
+        if (!resultado.sucesso) {
+            alert(resultado.mensagem);
+            return;
+        }
+        puxarDadosServidor();
+    }
+
+    function processarProximoDestino() {
+        if (filaLocal.length === 0) return;
+
+        executandoViagem = true;
+        const andarDestino = filaLocal[0];
+        const statusTxt = document.getElementById('txt-status');
+        const visor = document.getElementById('visor-andar');
+        const arrowUp = document.getElementById('arrow-up');
+        const arrowDown = document.getElementById('arrow-down');
+
+        resetarSetas();
+        if (andarDestino > andarVisual) {
+            statusTxt.innerText = "Subindo...";
+            arrowUp.classList.add('blink-green');
+        } else {
+            statusTxt.innerText = "Descendo...";
+            arrowDown.classList.add('blink-red');
+        }
+
+        const motor = setInterval(async () => {
+            if (andarVisual < andarDestino) {
+                andarVisual++;
+            } else if (andarVisual > andarDestino) {
+                andarVisual--;
+            }
+
+            visor.innerText = andarVisual;
+            atualizarBotoesPainel(andarVisual);
+
+            if (andarVisual === andarDestino) {
+                clearInterval(motor);
+                statusTxt.innerText = "Portas Abertas";
+                resetarSetas();
+                
+                await fetch(`/api/chegou/${andarDestino}`);
+                
+                setTimeout(() => {
+                    executandoViagem = false;
+                    puxarDadosServidor();
+                }, 1500);
+            }
+        }, 500);
+    }
+
+    function resetarSetas() {
+        document.getElementById('arrow-up').classList.remove('blink-green');
+        document.getElementById('arrow-down').classList.remove('blink-red');
+    }
+
+    function atualizarBotoesPainel(andarAtivo) {
+        document.querySelectorAll('.btn-andar').forEach(b => b.classList.remove('active-floor'));
+        const btn = document.getElementById(`btn-${andarAtivo}`);
+        if(btn) btn.classList.add('active-floor');
+    }
+
+    function colorirFilaNoPainel() {
+        document.querySelectorAll('.btn-andar').forEach(b => b.classList.remove('na-fila'));
+        filaLocal.forEach(andar => {
+            const btn = document.getElementById(`btn-${andar}`);
+            if (btn && andar !== andarVisual) btn.classList.add('na-fila');
+        });
+    }
+
+    async function alterarPassageiro(acao) {
+        await fetch(`/api/passageiro/${acao}`);
+        puxarDadosServidor();
+    }
+
+    async function dispararEmergencia() {
+        await fetch('/api/emergencia');
+        puxarDadosServidor();
+    }
+
+    setInterval(puxarDadosServidor, 1000);
+    window.onload = puxarDadosServidor;
+</script>
+</body>
+</html>
