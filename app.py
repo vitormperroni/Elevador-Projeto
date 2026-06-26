@@ -7,68 +7,67 @@ app = Flask(__name__)
 # 1. CLASSE MÃE (BASE)
 # ==========================================
 class Elevador:
-    def __init__(self, tipo, peso_maximo, peso_unidade):
-        self.tipo = tipo
+    def __init__(self, nome, peso_maximo, peso_unidade):
+        self.tipo = nome
         self.andar_atual = 1
         self.andar_minimo = 1
         self.total_andares = 15
         
-        # Propriedades que mudam conforme o tipo (Polimorfismo)
         self.peso_maximo = peso_maximo  
-        self.peso_unidade = peso_unidade # Peso de 1 pessoa ou 1 caixa de carga
+        self.peso_unidade = peso_unidade 
         
-        self.passageiros = 0 # Quantidade de itens/pessoas dentro
+        self.passageiros = 0 
         self.peso_atual = 0     
         self.fila_chamados = [] 
         self.em_emergencia = False
         self.status = "Parado"  
 
-    def adicionar_chamado(self, andar_destino):
-        if self.em_emergencia:
-            return False, "Elevador em Modo de Emergência!"
+    def calcular_custo(self, andar_destino):
+        """Calcula a distância física até o andar solicitado."""
+        if self.em_emergencia or self.peso_atual > self.peso_maximo:
+            return 999  # Inviável se estiver quebrado ou cheio
         
-        if self.peso_atual > self.peso_maximo:
-            return False, "Excesso de peso detectado!"
+        # O custo base é a quantidade de andares de distância
+        custo_distancia = abs(self.andar_atual - andar_destino)
+        
+        # Se o elevador já tiver coisas na fila, adiciona uma pequena penalidade por estar ocupado
+        custo_fila = len(self.fila_chamados) * 2
+        
+        return custo_distancia + custo_fila
 
+    def adicionar_chamado(self, andar_destino):
         if self.andar_minimo <= andar_destino <= self.total_andares:
             if andar_destino not in self.fila_chamados and andar_destino != self.andar_atual:
                 self.fila_chamados.append(andar_destino)
-                return True, f"Andar {andar_destino} adicionado à fila."
-        
-        return False, "Andar inválido ou já solicitado."
+                return True, f"{self.tipo} enviado ao andar {andar_destino}."
+        return False, "Operação inválida."
 
     def atualizar_posicao_final(self, andar_destino):
         if self.andar_minimo <= andar_destino <= self.total_andares:
             self.andar_atual = andar_destino
-            
             if andar_destino in self.fila_chamados:
                 self.fila_chamados.remove(andar_destino)
-            
-            # Desembarque parcial aleatório adaptado ao peso da unidade
             if self.passageiros > 0:
                 quem_desce = random.randint(1, self.passageiros)
                 self.passageiros -= quem_desce
                 self.peso_atual -= (quem_desce * self.peso_unidade)
-            
             self.status = "Parado"
 
     def entrar_pessoa(self):
         if self.em_emergencia or len(self.fila_chamados) > 0 or self.status != "Parado":
-            return False, "Portas fechadas! O elevador está ocupado."
-            
+            return False, "Aguarde o elevador parar."
         self.passageiros += 1
         self.peso_atual += self.peso_unidade
-        return True, "Item/Passageiro adicionado."
+        return True, "Entrada liberada."
 
     def sair_pessoa(self):
         if self.em_emergencia or len(self.fila_chamados) > 0 or self.status != "Parado":
-            return False, "Portas fechadas! O elevador está ocupado."
-
+            return False, "Aguarde o elevador parar."
         if self.passageiros > 0:
             self.passageiros -= 1
             self.peso_atual -= self.peso_unidade
-            return True, "Item/Passageiro removido."
-        return False, "Elevador já está vazio."
+            return True, "Saída liberada."
+        return False, "Vazio."
 
     def alternar_emergencia(self):
         self.em_emergencia = not self.em_emergencia
@@ -83,80 +82,102 @@ class Elevador:
 
 
 # ==========================================
-# 2. SUBCLASSES (POLIMORFISMO APLICADO)
+# 2. SUBCLASSES (POLIMORFISMO DE PRIORIDADE)
 # ==========================================
-
 class ElevadorResidencial(Elevador):
-    def __init__(self):
-        # Nome: Residencial, Peso Máx: 450kg, Peso por Pessoa: 70kg
-        super().__init__(tipo="Residencial", peso_maximo=450, peso_unidade=70)
+    def __init__(self, nome):
+        super().__init__(nome=nome, peso_maximo=450, peso_unidade=70)
 
 
 class ElevadorCarga(Elevador):
-    def __init__(self):
-        # Nome: Carga, Peso Máx: 2000kg, Peso por Volume/Pallet: 300kg
-        super().__init__(tipo="Carga Pesada", peso_maximo=2000, peso_unidade=300)
+    def __init__(self, nome):
+        super().__init__(nome=nome, peso_maximo=2000, peso_unidade=300)
 
-    # POLIMORFISMO: O elevador de carga avisa que está operando de forma pesada/lenta
-    def adicionar_chamado(self, andar_destino):
-        sucesso, mensagem = super().adicionar_chamado(andar_destino)
-        if sucesso:
-            return True, f"[Alerta Carga] {mensagem} Movimento mais lento ativado por segurança."
-        return sucesso, mensagem
+    # POLIMORFISMO AQUI: Sobrescrevemos o cálculo de custo para o elevador de carga.
+    # Por ser pesado e lento, ele adiciona uma "penalidade" de 8 andares extras no cálculo.
+    # Isso faz com que o sistema prefira os residenciais, chamando a carga apenas se ela estiver muito perto ou se os outros estiverem ocupados.
+    def calcular_custo(self, andar_destino):
+        custo_base = super().calcular_custo(andar_destino)
+        if custo_base == 999:
+            return 999
+        
+        penalidade_carga_lenta = 8
+        return custo_base + penalidade_carga_lenta
+
+
+# Instâncias dos 3 elevadores rodando juntos
+elevadores = [
+    ElevadorResidencial("Residencial A"),
+    ElevadorResidencial("Residencial B"),
+    ElevadorCarga("Carga Pesada")
+]
 
 
 # ==========================================
-# 3. INSTÂNCIA DO ELEVADOR ATIVO
+# 3. ROTAS FLASK
 # ==========================================
-# Alterne aqui para testar o polimorfismo! 
-# As rotas do Flask abaixo funcionam igual para ambos, sem mudar uma linha de código.
-
-elevador = ElevadorCarga()  # Mude para ElevadorResidencial() quando quiser testar o outro.
-
-
-# ==========================================
-# 4. ROTAS FLASK
-# ==========================================
-
 @app.route("/")
 def inicio():
-    return render_template("index.html", andar=elevador.andar_atual)
+    return render_template("index.html")
 
 @app.route("/api/status")
 def api_status():
-    return jsonify({
-        "tipo": elevador.tipo,
-        "andar_atual": elevador.andar_atual,
-        "passageiros": elevador.passageiros,
-        "peso_atual": elevador.peso_atual,
-        "peso_maximo": elevador.peso_maximo,
-        "fila": elevador.fila_chamados,
-        "emergencia": elevador.em_emergencia,
-        "status": elevador.status
-    })
+    lista_status = []
+    for idx, el in enumerate(elevadores):
+        lista_status.append({
+            "id": idx,
+            "tipo": el.tipo,
+            "andar_atual": el.andar_atual,
+            "passageiros": el.passageiros,
+            "peso_atual": el.peso_atual,
+            "peso_maximo": el.peso_maximo,
+            "fila": el.fila_chamados,
+            "emergencia": el.em_emergencia,
+            "status": el.status
+        })
+    return jsonify(lista_status)
 
-@app.route("/api/chamar/<int:andar>")
-def api_chamar(andar):
-    sucesso, mensagem = elevador.adicionar_chamado(andar)
-    return jsonify({"sucesso": sucesso, "mensagem": mensagem}) 
 
-@app.route("/api/chegou/<int:andar>")
-def api_chegou(andar):
-    elevador.atualizar_posicao_final(andar)
+
+@app.route("/api/chamar_melhor/<int:andar>/<tipo_chamada>")
+def api_chamar_melhor(andar, tipo_chamada):
+    melhor_elevador = None
+    menor_custo = 999
+    
+    for el in elevadores:
+        # SEPARAÇÃO DE RESPONSABILIDADES:
+        if tipo_chamada == "carga" and not isinstance(el, ElevadorCarga):
+            continue  # Pula os residenciais se a chamada for de carga
+        if tipo_chamada == "comum" and isinstance(el, ElevadorCarga):
+            continue  # Pula o de carga se a chamada for comum
+            
+        custo = el.calcular_custo(andar)
+        if custo < menor_custo:
+            menor_custo = custo
+            melhor_elevador = el
+            
+    if melhor_elevador and menor_custo < 999:
+        sucesso, mensagem = melhor_elevador.adicionar_chamado(andar)
+        return jsonify({"sucesso": sucesso, "mensagem": mensagem})
+        
+    return jsonify({"sucesso": False, "mensagem": "Nenhum elevador deste tipo disponível."})
+@app.route("/api/chegou/<int:id_elevador>/<int:andar>")
+def api_chegou(id_elevador, andar):
+    elevadores[id_elevador].atualizar_posicao_final(andar)
     return jsonify({"status": "atualizado"})
 
-@app.route("/api/passageiro/<acao>")
-def api_passageiro(acao):
+@app.route("/api/passageiro/<int:id_elevador>/<acao>")
+def api_passageiro(id_elevador, acao):
     if acao == "entrar":
-        sucesso, msg = elevador.entrar_pessoa()
+        sucesso, msg = elevadores[id_elevador].entrar_pessoa()
     else:
-        sucesso, msg = elevador.sair_pessoa()
-    return jsonify({"sucesso": sucesso, "mensagem": msg, "peso": elevador.peso_atual, "passageiros": elevador.passageiros})
+        sucesso, msg = elevadores[id_elevador].sair_pessoa()
+    return jsonify({"sucesso": sucesso, "mensagem": msg})
 
-@app.route("/api/emergencia")
-def api_emergencia():
-    elevador.alternar_emergencia()
-    return jsonify({"emergencia": elevador.em_emergencia, "status": elevador.status})
+@app.route("/api/emergencia/<int:id_elevador>")
+def api_emergencia(id_elevador):
+    elevadores[id_elevador].alternar_emergencia()
+    return jsonify({"status": "ok"})
 
 
 if __name__ == "__main__":

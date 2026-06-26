@@ -2,9 +2,8 @@
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
-    <title>Simulador de Elevadores POO</title>
+    <title>Painel Central - 3 Elevadores</title>
     <style>
-        /* --- ESTILOS PADRÃO (MUTÁVEIS VIA JS) --- */
         body {
             font-family: 'Segoe UI', Arial, sans-serif;
             background-color: #eef2f3;
@@ -13,363 +12,320 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            transition: background 0.5s, color 0.5s;
         }
-        .container {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            margin-top: 30px;
-            gap: 25px;
-            max-width: 600px;
-            width: 100%;
-        }
-        h1 {
-            color: #2c3e50;
-            margin-bottom: 5px;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            transition: color 0.5s;
-        }
-        .badge-tipo {
-            background: #7f8c8d;
-            color: white;
-            padding: 5px 15px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: bold;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 5px;
-        }
+        h1 { color: #2c3e50; margin-bottom: 5px; text-transform: uppercase; font-size: 24px; }
+        .sub-titulo { color: #7f8c8d; margin-top: 0; margin-bottom: 20px; font-size: 14px; }
         
-        .painel-principal {
-            display: flex;
-            gap: 30px;
-            background: white;
-            padding: 30px;
-            border-radius: 16px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        .painel-corredor {
+            background: #fff;
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
             width: 100%;
+            max-width: 1100px;
             box-sizing: border-box;
-            transition: background 0.5s, box-shadow 0.5s;
+            text-align: center;
         }
+        .botoes-corredor {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            justify-content: center;
+            margin-top: 10px;
+        }
+        .botoes-corredor button {
+            padding: 8px 14px;
+            font-weight: bold;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .botoes-corredor button:hover { transform: scale(1.05); filter: brightness(0.9); }
 
-        .coluna-esquerda {
+        .painel-tres-elevadores {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            width: 100%;
+            max-width: 1100px;
+            flex-wrap: wrap;
+        }
+        .card-elevador {
+            background: white;
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.06);
             flex: 1;
+            min-width: 320px;
+            box-sizing: border-box;
             display: flex;
             flex-direction: column;
             gap: 15px;
+            border-top: 5px solid #3498db;
         }
-
-        .elevator-panel {
-            background: #34495e;
-            padding: 20px;
-            border-radius: 15px;
-            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
-            text-align: center;
-            min-width: 200px;
-            transition: background 0.5s;
-        }
-
-        .status-text {
-            font-size: 14px;
-            font-weight: bold;
-            color: #bdc3c7;
-            text-transform: uppercase;
-            margin-bottom: 10px;
-            letter-spacing: 1.5px;
-        }
-
-        .display {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 20px;
-            background: #111;
-            padding: 15px 20px;
-            border-radius: 8px;
-            border: 2px solid #455a64;
-        }
-
-        .floor-number {
-            font-size: 42px;
-            font-weight: bold;
-            color: #00ff66;
-            font-family: 'Courier New', Courier, monospace;
-            min-width: 55px;
-            text-align: center;
-            text-shadow: 0 0 10px rgba(0, 255, 102, 0.7);
-        }
-
-        .arrow {
-            display: inline-block;
-            padding: 5px 12px;
-            font-size: 18px;
-            background: #222;
-            border: 1px solid #444;
-            color: #555;
-            border-radius: 5px;
-            transition: 0.2s;
-            user-select: none;
-        }
-
-        .card-info {
-            background: #f5f6fa;
-            border: 1px solid #dcdde1;
-            padding: 15px;
-            border-radius: 8px;
-            font-size: 14px;
-            color: #2f3640;
-            transition: background 0.5s, border 0.5s, color 0.5s;
-        }
-        .card-info div { margin-bottom: 5px; }
-        .alerta-peso { color: #c23616; font-weight: bold; animation: blink 0.5s infinite alternate; }
-
-        .btn-controle {
-            padding: 12px;
-            font-weight: bold;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-            color: white;
-            transition: 0.2s;
-        }
+        .card-elevador.tema-carga { border-top-color: #e1b12c; background: #2f3640; color: #f5f6fa; }
+        .titulo-elevador { font-size: 18px; font-weight: bold; color: #2c3e50; margin: 0; text-align: center; }
+        .tema-carga .titulo-elevador { color: #f5f6fa; }
+        .elevator-panel { background: #34495e; padding: 15px; border-radius: 12px; text-align: center; }
+        .tema-carga .elevator-panel { background: #1e272e; border: 1px solid #e1b12c; }
+        .status-text { font-size: 12px; font-weight: bold; color: #bdc3c7; text-transform: uppercase; margin-bottom: 8px; }
+        .display { display: flex; align-items: center; justify-content: center; gap: 15px; background: #111; padding: 10px 15px; border-radius: 6px; border: 2px solid #455a64; }
+        .floor-number { font-size: 36px; font-weight: bold; color: #00ff66; font-family: 'Courier New', Courier, monospace; min-width: 50px; text-align: center; text-shadow: 0 0 8px rgba(0, 255, 102, 0.7); }
+        .tema-carga .floor-number { color: #ff9f43; text-shadow: 0 0 8px rgba(255, 159, 67, 0.7); }
+        .arrow { color: #444; font-size: 16px; }
+        .card-info { background: #f8f9fa; border: 1px solid #dcdde1; padding: 12px; border-radius: 8px; font-size: 13px; color: #2f3640; }
+        .tema-carga .card-info { background: #212529; border-color: #495057; color: #f5f6fa; }
+        .bloco-botoes-acoes { display: flex; gap: 8px; }
+        .btn-controle { flex: 1; padding: 10px; font-weight: bold; border: none; border-radius: 6px; cursor: pointer; color: white; font-size: 12px; }
         .btn-entrar { background: #4cd137; }
         .btn-sair { background: #e1b12c; color: #2f3640; }
-        .btn-emergencia { background: #e84118; text-transform: uppercase; font-size: 12px; }
-
-        .coluna-direita {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-        .floors {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 8px;
-        }
-        .floors button {
-            padding: 15px;
-            font-size: 16px;
-            font-weight: bold;
-            border: 1px solid #dcdde1;
-            background: #f5f6fa;
-            color: #2f3640;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: all 0.2s;
-            min-width: 55px;
-        }
-        .floors button:hover:not(:disabled) {
-            background: #dcdde1;
-            transform: translateY(-2px);
-        }
-        .floors button.active-floor {
-            background: #2ecc71 !important;
-            color: white !important;
-            border-color: #2ecc71;
-            box-shadow: 0 0 10px rgba(46, 204, 113, 0.5);
-        }
-        .floors button.na-fila {
-            background: #00a8ff !important;
-            color: white !important;
-            border-color: #00a8ff;
-        }
-
-        .blink-green {
-            background: #2ecc71 !important;
-            color: white !important;
-            border-color: #2ecc71 !important;
-            animation: blink 0.3s infinite alternate;
-        }
-        .blink-red {
-            background: #e74c3c !important;
-            color: white !important;
-            border-color: #e74c3c !important;
-            animation: blink 0.3s infinite alternate;
-        }
-        .visor-emergencia {
-            animation: shake 0.2s infinite;
-            background: #c23616 !important;
-        }
+        .btn-emergencia { background: #e84118; text-transform: uppercase; }
+        .secao-teclado { border-top: 1px solid #eee; padding-top: 10px; }
+        .tema-carga .secao-teclado { border-top-color: #495057; }
         
+        .floors { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+        .floors button { padding: 8px 0; font-size: 12px; font-weight: bold; border: 1px solid #dcdde1; background: #f5f6fa; color: #2f3640; border-radius: 4px; cursor: pointer; }
+        .tema-carga .floors button { background: #353b48; color: #f5f6fa; border-color: #718093; }
+        .floors button.active-floor { background: #2ecc71 !important; color: white !important; border-color: #2ecc71; }
+        .floors button.na-fila { background: #00a8ff !important; color: white !important; border-color: #00a8ff; }
+        .tema-carga .floors button.na-fila { background: #e1b12c !important; color: #2f3640 !important; border-color: #e1b12c; }
+        
+        .blink-green { background: #2ecc71 !important; color: white !important; animation: blink 0.3s infinite alternate; }
+        .blink-red { background: #e74c3c !important; color: white !important; animation: blink 0.3s infinite alternate; }
+        .visor-emergencia { animation: shake 0.2s infinite; background: #c23616 !important; }
+        .alerta-peso { color: #c23616; font-weight: bold; animation: blink 0.5s infinite alternate; }
         @keyframes blink { from { opacity: 1; } to { opacity: 0.4; } }
-        @keyframes shake { from { transform: translateX(-2px); } to { transform: translateX(2px); } }
-
-        /* ========================================================
-           --- TEMA ESCURO / INDUSTRIAL (ELEVADOR DE CARGA) ---
-        ======================================================== */
-        body.modo-carga {
-            background-color: #1e272e;
-        }
-        body.modo-carga h1 {
-            color: #f5f6fa;
-        }
-        body.modo-carga .painel-principal {
-            background: #2f3640;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-        }
-        body.modo-carga .elevator-panel {
-            background: #1e272e;
-            border: 2px solid #e1b12c; /* Detalhe em amarelo industrial */
-        }
-        body.modo-carga .card-info {
-            background: #212529;
-            border: 1px solid #495057;
-            color: #f5f6fa;
-        }
-        body.modo-carga .floors button {
-            background: #353b48;
-            color: #f5f6fa;
-            border: 1px solid #718093;
-        }
-        body.modo-carga .floors button:hover:not(:disabled) {
-            background: #718093;
-        }
-        body.modo-carga .floors button.na-fila {
-            background: #e1b12c !important; /* Fila do carga fica amarela/laranja */
-            color: #2f3640 !important;
-            border-color: #e1b12c;
-        }
-        body.modo-carga .floor-number {
-            color: #ff9f43; /* Visor laranja industrial */
-            text-shadow: 0 0 10px rgba(255, 159, 67, 0.7);
-        }
+        @keyframes shake { from { transform: translateX(-1px); } to { transform: translateX(1px); } }
     </style>
 </head>
 <body>
 
-    <div class="container">
-        <h1 id="titulo-principal">Elevador POO</h1>
-        <div class="badge-tipo" id="label-tipo">Carregando...</div>
+    <h1>Painel de Monitoramento</h1>
+    <p class="sub-titulo">Elevador Inteligente</p>
 
-        <div class="painel-principal">
-            
-            <div class="coluna-esquerda">
-                <div class="elevator-panel" id="bloco-painel">
-                    <div class="status-text" id="txt-status">Parado</div>
-                    <div class="display">
-                        <span class="arrow" id="arrow-up">▲</span>
-                        <div class="floor-number" id="visor-andar">{{ andar }}</div>
-                        <span class="arrow" id="arrow-down">▼</span>
-                    </div>
-                </div>
-
-                <div class="card-info">
-                    <div><strong>Conteúdo Interno:</strong> <span id="info-pass">0</span></div>
-                    <div id="bloco-peso"><strong>Peso Atual:</strong> <span id="info-peso">0</span> / <span id="info-peso-max">450</span> kg</div>
-                    <div style="margin-top: 8px; font-size: 12px; color: #7f8c8d;" id="sub-log">
-                        <strong>Próximas Paradas:</strong> [<span id="info-fila"></span>]
-                    </div>
-                </div>
-
-                <button class="btn-controle btn-entrar" id="btn-add-item" onclick="alterarPassageiro('entrar')">+ Adicionar Carga</button>
-                <button class="btn-controle btn-sair" id="btn-rmv-item" onclick="alterarPassageiro('sair')">- Remover Carga</button>
-                <button class="btn-controle btn-emergencia" onclick="dispararEmergencia()">⚠️ Emergência</button>
+    <!-- Painel Split de Botões do Corredor -->
+    <div class="painel-corredor">
+        <div style="margin-bottom: 15px;">
+            <strong style="color: #3498db; font-size: 13px; text-transform: uppercase; display: block; margin-bottom: 5px;">
+                🏃‍♂️ Chamada de Passageiros (Solicita Residencial Livre/Perto)
+            </strong>
+            <div class="botoes-corredor">
+                <button style="background: #3498db;" onclick="chamarMelhorElevador(1, 'comum')">Andar 1</button>
+                <button style="background: #3498db;" onclick="chamarMelhorElevador(2, 'comum')">Andar 2</button>
+                <button style="background: #3498db;" onclick="chamarMelhorElevador(3, 'comum')">Andar 3</button>
+                <button style="background: #3498db;" onclick="chamarMelhorElevador(4, 'comum')">Andar 4</button>
+                <button style="background: #3498db;" onclick="chamarMelhorElevador(5, 'comum')">Andar 5</button>
+                <button style="background: #3498db;" onclick="chamarMelhorElevador(6, 'comum')">Andar 6</button>
+                <button style="background: #3498db;" onclick="chamarMelhorElevador(7, 'comum')">Andar 7</button>
+                <button style="background: #3498db;" onclick="chamarMelhorElevador(8, 'comum')">Andar 8</button>
+                <button style="background: #3498db;" onclick="chamarMelhorElevador(9, 'comum')">Andar 9</button>
+                <button style="background: #3498db;" onclick="chamarMelhorElevador(10, 'comum')">Andar 10</button>
+                <button style="background: #3498db;" onclick="chamarMelhorElevador(11, 'comum')">Andar 11</button>
+                <button style="background: #3498db;" onclick="chamarMelhorElevador(12, 'comum')">Andar 12</button>
+                <button style="background: #3498db;" onclick="chamarMelhorElevador(13, 'comum')">Andar 13</button>
+                <button style="background: #3498db;" onclick="chamarMelhorElevador(14, 'comum')">Andar 14</button>
+                <button style="background: #3498db;" onclick="chamarMelhorElevador(15, 'comum')">Andar 15</button>
             </div>
+        </div>
+        <hr style="border: 0; border-top: 1px dashed #ddd; margin: 15px 0;">
+        <div>
+            <strong style="color: #e1b12c; font-size: 13px; text-transform: uppercase; display: block; margin-bottom: 5px;">
+                📦 Chamada de Cargas / Mudanças (Solicita Carga Pesada)
+            </strong>
+            <div class="botoes-corredor">
+                <button style="background: #e1b12c; color: #2f3640;" onclick="chamarMelhorElevador(1, 'carga')">Andar 1</button>
+                <button style="background: #e1b12c; color: #2f3640;" onclick="chamarMelhorElevador(2, 'carga')">Andar 2</button>
+                <button style="background: #e1b12c; color: #2f3640;" onclick="chamarMelhorElevador(3, 'carga')">Andar 3</button>
+                <button style="background: #e1b12c; color: #2f3640;" onclick="chamarMelhorElevador(4, 'carga')">Andar 4</button>
+                <button style="background: #e1b12c; color: #2f3640;" onclick="chamarMelhorElevador(5, 'carga')">Andar 5</button>
+                <button style="background: #e1b12c; color: #2f3640;" onclick="chamarMelhorElevador(6, 'carga')">Andar 6</button>
+                <button style="background: #e1b12c; color: #2f3640;" onclick="chamarMelhorElevador(7, 'carga')">Andar 7</button>
+                <button style="background: #e1b12c; color: #2f3640;" onclick="chamarMelhorElevador(8, 'carga')">Andar 8</button>
+                <button style="background: #e1b12c; color: #2f3640;" onclick="chamarMelhorElevador(9, 'carga')">Andar 9</button>
+                <button style="background: #e1b12c; color: #2f3640;" onclick="chamarMelhorElevador(10, 'carga')">Andar 10</button>
+                <button style="background: #e1b12c; color: #2f3640;" onclick="chamarMelhorElevador(11, 'carga')">Andar 11</button>
+                <button style="background: #e1b12c; color: #2f3640;" onclick="chamarMelhorElevador(12, 'carga')">Andar 12</button>
+                <button style="background: #e1b12c; color: #2f3640;" onclick="chamarMelhorElevador(13, 'carga')">Andar 13</button>
+                <button style="background: #e1b12c; color: #2f3640;" onclick="chamarMelhorElevador(14, 'carga')">Andar 14</button>
+                <button style="background: #e1b12c; color: #2f3640;" onclick="chamarMelhorElevador(15, 'carga')">Andar 15</button>
+            </div>
+        </div>
+    </div>
 
-            <div class="coluna-direita">
-                <h3 style="margin: 0 0 15px 0;" id="txt-painel-andares">Painel de Andares</h3>
-                <div class="floors">
-                    {% for n in range(15, 0, -1) %}
-                        <button class="btn-andar {% if n == andar %}active-floor{% endif %}" id="btn-{{ n }}"onclick="chamarAndar({{ n }})">
-                            {{ n }}
-                        </button>
-                    {% endfor %}
+    <div class="painel-tres-elevadores">
+        <!-- ELEVADOR 0 -->
+        <div class="card-elevador" id="card-0">
+            <h2 class="titulo-elevador" id="titulo-0">Carregando...</h2>
+            <div class="elevator-panel" id="bloco-painel-0">
+                <div class="status-text" id="txt-status-0">Parado</div>
+                <div class="display">
+                    <span class="arrow" id="arrow-up-0">▲</span>
+                    <div class="floor-number" id="visor-andar-0">1</div>
+                    <span class="arrow" id="arrow-down-0">▼</span>
                 </div>
             </div>
+            <div class="card-info">
+                <div><strong>Ocupação:</strong> <span id="info-pass-0">0</span></div>
+                <div id="bloco-peso-0"><strong>Peso:</strong> <span id="info-peso-0">0</span> / <span id="info-peso-max-0">0</span> kg</div>
+                <div style="margin-top: 5px; font-size: 11px; opacity: 0.8;"><strong>Fila:</strong> [<span id="info-fila-0"></span>]</div>
+            </div>
+            <div class="bloco-botoes-acoes">
+                <button class="btn-controle btn-entrar" onclick="alterarPassageiro(0, 'entrar')">+ Entrar</button>
+                <button class="btn-controle btn-sair" onclick="alterarPassageiro(0, 'sair')">- Sair</button>
+            </div>
+            <button class="btn-controle btn-emergencia" onclick="dispararEmergencia(0)">⚠️ Emergência</button>
+            <div class="secao-teclado"><div class="floors" id="teclado-0"></div></div>
+        </div>
 
+        <!-- ELEVADOR 1 -->
+        <div class="card-elevador" id="card-1">
+            <h2 class="titulo-elevador" id="titulo-1">Carregando...</h2>
+            <div class="elevator-panel" id="bloco-painel-1">
+                <div class="status-text" id="txt-status-1">Parado</div>
+                <div class="display">
+                    <span class="arrow" id="arrow-up-1">▲</span>
+                    <div class="floor-number" id="visor-andar-1">1</div>
+                    <span class="arrow" id="arrow-down-1">▼</span>
+                </div>
+            </div>
+            <div class="card-info">
+                <div><strong>Ocupação:</strong> <span id="info-pass-1">0</span></div>
+                <div id="bloco-peso-1"><strong>Peso:</strong> <span id="info-peso-1">0</span> / <span id="info-peso-max-1">0</span> kg</div>
+                <div style="margin-top: 5px; font-size: 11px; opacity: 0.8;">open_fila:</strong> [<span id="info-fila-1"></span>]</div>
+            </div>
+            <div class="bloco-botoes-acoes">
+                <button class="btn-controle btn-entrar" onclick="alterarPassageiro(1, 'entrar')">+ Entrar</button>
+                <button class="btn-controle btn-sair" onclick="alterarPassageiro(1, 'sair')">- Sair</button>
+            </div>
+            <button class="btn-controle btn-emergencia" onclick="dispararEmergencia(1)">⚠️ Emergência</button>
+            <div class="secao-teclado"><div class="floors" id="teclado-1"></div></div>
+        </div>
+
+        <!-- ELEVADOR 2 -->
+        <div class="card-elevador tema-carga" id="card-2">
+            <h2 class="titulo-elevador" id="titulo-2">Carregando...</h2>
+            <div class="elevator-panel" id="bloco-painel-2">
+                <div class="status-text" id="txt-status-2">Parado</div>
+                <div class="display">
+                    <span class="arrow" id="arrow-up-2">▲</span>
+                    <div class="floor-number" id="visor-andar-2">1</div>
+                    <span class="arrow" id="arrow-down-2">▼</span>
+                </div>
+            </div>
+            <div class="card-info">
+                <div><strong>Ocupação:</strong> <span id="info-pass-2">0</span></div>
+                <div id="bloco-peso-2"><strong>Peso:</strong> <span id="info-peso-2">0</span> / <span id="info-peso-max-2">0</span> kg</div>
+                <div style="margin-top: 5px; font-size: 11px; opacity: 0.8;"><strong>Fila:</strong> [<span id="info-fila-2"></span>]</div>
+            </div>
+            <div class="bloco-botoes-acoes">
+                <button class="btn-controle btn-entrar" onclick="alterarPassageiro(2, 'entrar')">+ Entrar</button>
+                <button class="btn-controle btn-sair" onclick="alterarPassageiro(2, 'sair')">- Sair</button>
+            </div>
+            <button class="btn-controle btn-emergencia" onclick="dispararEmergencia(2)">⚠️ Emergência</button>
+            <div class="secao-teclado"><div class="floors" id="teclado-2"></div></div>
         </div>
     </div>
 
 <script>
-    let andarVisual = parseInt(document.getElementById('visor-andar').innerText);
-    let filaLocal = [];
-    let executandoViagem = false;
+    let estadosLocais = [
+        { andarVisual: 1, fila: [], executando: false },
+        { andarVisual: 1, fila: [], executando: false },
+        { andarVisual: 1, fila: [], executando: false }
+    ];
+
+    function construirTeclados() {
+        for (let id = 0; id < 3; id++) {
+            const container = document.getElementById(`teclado-${id}`);
+            container.innerHTML = "";
+            for (let n = 15; n >= 1; n--) {
+                const btn = document.createElement("button");
+                btn.className = `btn-andar-${id}`;
+                btn.id = `btn-${id}-${n}`;
+                btn.innerText = n;
+                btn.onclick = () => chamarAndarInterno(id, n);
+                container.appendChild(btn);
+            }
+        }
+    }
 
     async function puxarDadosServidor() {
         const resposta = await fetch('/api/status');
         const dados = await resposta.json();
 
-        // --- POLIMORFISMO VISUAL EM AÇÃO ---
-        document.getElementById('label-tipo').innerText = `MODO: ${dados.tipo}`;
-        document.getElementById('info-peso-max').innerText = dados.peso_maximo;
+        dados.forEach(el => {
+            const id = el.id;
+            document.getElementById(`titulo-${id}`).innerText = el.tipo;
+            document.getElementById(`info-peso-max-${id}`).innerText = el.peso_maximo;
+            document.getElementById(`info-pass-${id}`).innerText = el.passageiros;
+            document.getElementById(`info-peso-${id}`).innerText = el.peso_atual;
+            document.getElementById(`info-fila-${id}`).innerText = el.fila.join(', ');
 
-        if (dados.tipo === "Carga Pesada") {
-            document.body.classList.add('modo-carga');
-            document.getElementById('titulo-principal').innerText = "Elevador de Carga";
-            document.getElementById('txt-painel-andares').style.color = "#f5f6fa";
-            document.getElementById('btn-add-item').innerText = "+ Inserir Volume (Carga)";
-            document.getElementById('btn-rmv-item').innerText = "- Remover Volume (Carga)";
-            document.getElementById('sub-log').style.color = "#a5b1c2";
-        } else {
-            document.body.classList.remove('modo-carga');
-            document.getElementById('titulo-principal').innerText = "Elevador Residencial";
-            document.getElementById('txt-painel-andares').style.color = "#2c3e50";
-            document.getElementById('btn-add-item').innerText = "+ Entrar Pessoa";
-            document.getElementById('btn-rmv-item').innerText = "- Sair Pessoa";
-            document.getElementById('sub-log').style.color = "#7f8c8d";
-        }
-
-        if (dados.emergencia) {
-            document.getElementById('bloco-painel').classList.add('visor-emergencia');
-            document.getElementById('txt-status').innerText = "EMERGÊNCIA";
-            document.getElementById('visor-andar').innerText = "1";
-            andarVisual = 1;
-            resetarSetas();
-            atualizarBotoesPainel(1);
-            return;
-        } else {
-            document.getElementById('bloco-painel').classList.remove('visor-emergencia');
-        }
-
-        document.getElementById('info-pass').innerText = dados.passageiros;
-        document.getElementById('info-peso').innerText = dados.peso_atual;
-        document.getElementById('info-fila').innerText = dados.fila.join(', ');
-
-        if (dados.peso_atual > dados.peso_maximo) {
-            document.getElementById('bloco-peso').classList.add('alerta-peso');
-            document.getElementById('txt-status').innerText = "Excesso de Carga";
-            resetarSetas();
-        } else {
-            document.getElementById('bloco-peso').classList.remove('alerta-peso');
-            if (!executandoViagem) {
-                document.getElementById('txt-status').innerText = dados.status;
-                resetarSetas();
+            if (el.emergencia) {
+                document.getElementById(`bloco-painel-${id}`).classList.add('visor-emergencia');
+                document.getElementById(`txt-status-${id}`).innerText = "EMERGÊNCIA";
+                document.getElementById(`visor-andar-${id}`).innerText = "1";
+                estadosLocais[id].andarVisual = 1;
+                resetarSetas(id);
+                atualizarBotoesPainel(id, 1);
+                return;
+            } else {
+                document.getElementById(`bloco-painel-${id}`).classList.remove('visor-emergencia');
             }
-        }
 
-        filaLocal = dados.fila;
-        colorirFilaNoPainel();
+            if (el.peso_atual > el.peso_maximo) {
+                document.getElementById(`bloco-peso-${id}`).classList.add('alerta-peso');
+                document.getElementById(`txt-status-${id}`).innerText = "Excesso de Carga";
+                resetarSetas(id);
+            } else {
+                document.getElementById(`bloco-peso-${id}`).classList.remove('alerta-peso');
+                if (!estadosLocais[id].executando) {
+                    document.getElementById(`txt-status-${id}`).innerText = el.status;
+                    resetarSetas(id);
+                }
+            }
 
-        if (!executandoViagem && filaLocal.length > 0) {
-            processarProximoDestino();
-        }
+            estadosLocais[id].fila = el.fila;
+            colorirFilaNoPainel(id);
+
+            if (!estadosLocais[id].executando && estadosLocais[id].fila.length > 0) {
+                processarProximoDestino(id);
+            }
+        });
     }
 
-    async function chamarAndar(andar) {
-        const resposta = await fetch(`/api/chamar/${andar}`);
+    async function chamarMelhorElevador(andar, tipo) {
+        const resposta = await fetch(`/api/chamar_melhor/${andar}/${tipo}`);
         const resultado = await resposta.json();
         if (!resultado.sucesso) {
             alert(resultado.mensagem);
-            return;
         }
         puxarDadosServidor();
     }
 
-    function processarProximoDestino() {
-        if (filaLocal.length === 0) return;
+    async function chamarAndarInterno(id, andar) {
+        const resposta = await fetch(`/api/chamar/${id}/${andar}`);
+        const resultado = await resposta.json();
+        if (!resultado.sucesso) {
+            alert(resultado.mensagem);
+        }
+        puxarDadosServidor();
+    }
 
-        executandoViagem = true;
-        const andarDestino = filaLocal[0];
-        const statusTxt = document.getElementById('txt-status');
-        const visor = document.getElementById('visor-andar');
-        const arrowUp = document.getElementById('arrow-up');
-        const arrowDown = document.getElementById('arrow-down');
+    function processarProximoDestino(id) {
+        if (estadosLocais[id].fila.length === 0) return;
 
-        resetarSetas();
-        if (andarDestino > andarVisual) {
+        estadosLocais[id].executando = true;
+        const andarDestino = estadosLocais[id].fila[0];
+        const statusTxt = document.getElementById(`txt-status-${id}`);
+        const visor = document.getElementById(`visor-andar-${id}`);
+        const arrowUp = document.getElementById(`arrow-up-${id}`);
+        const arrowDown = document.getElementById(`arrow-down-${id}`);
+
+        resetarSetas(id);
+        if (andarDestino > estadosLocais[id].andarVisual) {
             statusTxt.innerText = "Subindo...";
             arrowUp.classList.add('blink-green');
         } else {
@@ -378,61 +334,64 @@
         }
 
         const motor = setInterval(async () => {
-            if (andarVisual < andarDestino) {
-                andarVisual++;
-            } else if (andarVisual > andarDestino) {
-                andarVisual--;
+            if (estadosLocais[id].andarVisual < andarDestino) {
+                estadosLocais[id].andarVisual++;
+            } else if (estadosLocais[id].andarVisual > andarDestino) {
+                estadosLocais[id].andarVisual--;
             }
 
-            visor.innerText = andarVisual;
-            atualizarBotoesPainel(andarVisual);
+            visor.innerText = estadosLocais[id].andarVisual;
+            atualizarBotoesPainel(id, estadosLocais[id].andarVisual);
 
-            if (andarVisual === andarDestino) {
+            if (estadosLocais[id].andarVisual === andarDestino) {
                 clearInterval(motor);
                 statusTxt.innerText = "Portas Abertas";
-                resetarSetas();
+                resetarSetas(id);
                 
-                await fetch(`/api/chegou/${andarDestino}`);
+                await fetch(`/api/chegou/${id}/${andarDestino}`);
                 
                 setTimeout(() => {
-                    executandoViagem = false;
+                    estadosLocais[id].executando = false;
                     puxarDadosServidor();
                 }, 1500);
             }
         }, 500);
     }
 
-    function resetarSetas() {
-        document.getElementById('arrow-up').classList.remove('blink-green');
-        document.getElementById('arrow-down').classList.remove('blink-red');
+    function resetarSetas(id) {
+        document.getElementById(`arrow-up-${id}`).classList.remove('blink-green');
+        document.getElementById(`arrow-down-${id}`).classList.remove('blink-red');
     }
 
-    function atualizarBotoesPainel(andarAtivo) {
-        document.querySelectorAll('.btn-andar').forEach(b => b.classList.remove('active-floor'));
-        const btn = document.getElementById(`btn-${andarAtivo}`);
+    function atualizarBotoesPainel(id, andarAtivo) {
+        document.querySelectorAll(`.btn-andar-${id}`).forEach(b => b.classList.remove('active-floor'));
+        const btn = document.getElementById(`btn-${id}-${andarAtivo}`);
         if(btn) btn.classList.add('active-floor');
     }
 
-    function colorirFilaNoPainel() {
-        document.querySelectorAll('.btn-andar').forEach(b => b.classList.remove('na-fila'));
-        filaLocal.forEach(andar => {
-            const btn = document.getElementById(`btn-${andar}`);
-            if (btn && andar !== andarVisual) btn.classList.add('na-fila');
+    function colorirFilaNoPainel(id) {
+        document.querySelectorAll(`.btn-andar-${id}`).forEach(b => b.classList.remove('na-fila'));
+        estadosLocais[id].fila.forEach(andar => {
+            const btn = document.getElementById(`btn-${id}-${andar}`);
+            if (btn && andar !== estadosLocais[id].andarVisual) btn.classList.add('na-fila');
         });
     }
 
-    async function alterarPassageiro(acao) {
-        await fetch(`/api/passageiro/${acao}`);
+    async function alterarPassageiro(id, acao) {
+        await fetch(`/api/passageiro/${id}/${acao}`);
         puxarDadosServidor();
     }
 
-    async function dispararEmergencia() {
-        await fetch('/api/emergencia');
+    async function dispararEmergencia(id) {
+        await fetch(`/api/emergencia/${id}`);
         puxarDadosServidor();
     }
 
-    setInterval(puxarDadosServidor, 1000);
-    window.onload = puxarDadosServidor;
+    window.onload = () => {
+        construirTeclados();
+        puxarDadosServidor();
+        setInterval(puxarDadosServidor, 1000);
+    };
 </script>
 </body>
 </html>
